@@ -35,3 +35,26 @@ We used `ghcr.io/astral-sh/uv:python3.12-bookworm` and the pinned dependencies i
 The results folder contains raw JSONL manifests in input order, aggregate metrics and compressed candidate files. Each candidate file is a gzip-compressed JSON array in manifest order. Each element contains one or more chunks with the greedy text, mean entropy, selected text (`original`) and a list of zero or twelve sampled strings. Set `SAVE_CANDIDATES=0` to omit this optional output. Keep the files and local downloads private.
 
 For VoiceCodeBench the repository helpers also produce the entity-match report, judge cache and summary. The model receives no reference text, task context or hints about the dataset.
+
+## Public H200 results
+
+Across the seven core splits, Skim 2.0 scored **4.3928% mean WER** and **966.89× pooled RTFx**. WER is the arithmetic mean of the seven corpus error rates. RTFx is total audio duration divided by total timed inference. The last two rows are excluded from both measures.
+
+VoiceCodeBench entity match (CTEM) was **87.85%** (1,302 of 1,482 entities on 300 recordings), graded with the leaderboard’s pinned BF16 Qwen3.8-27B judge.
+
+| Split | WER (%) | RTFx |
+| --- | ---: | ---: |
+| AMI | 6.4859 | 498.87 |
+| Earnings22 | 4.1764 | 650.55 |
+| GigaSpeech | 7.1103 | 934.58 |
+| SPGISpeech | 1.9959 | 1,126.53 |
+| URGENT24 | 6.8860 | 478.15 |
+| Monsoon | 2.7625 | 811.93 |
+| VoxPopuli | 1.3329 | 550.50 |
+| **Core** | **4.3928** | **966.89** |
+| URGENT24 Clean (extra) | 3.8878 | 486.60 |
+| VoiceCodeBench (extra) | 6.5874 | 692.92 |
+
+We used [this revision of the scorer](https://github.com/huggingface/open_asr_leaderboard/tree/7696cace212dd1f0ae15122b43016a3df4370794). The same frozen weights and runtime were used on all splits. After an interruption, we evaluated the two remaining splits (SPGISpeech and Earnings22) and resumed entity grading from its saved cache. Replaying the recorded drafts reproduced all 71,628 chunk selections. The greedy first pass on the same seven core splits scored 4.4231% mean WER. MBR prevented 119 word errors in total.
+
+These are public development results. We previously compared greedy decoding, the original MBR vote and an alternative vote on the seven core sets. We retained the original rule.
